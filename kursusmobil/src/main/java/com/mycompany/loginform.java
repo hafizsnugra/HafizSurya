@@ -119,11 +119,16 @@ public class loginform extends javax.swing.JPanel {
             return;
         }
 
-        try {
+         try {
             Pengguna user = kursusDAO.cekLogin(username, password);
 
             if (user != null) {
                 JOptionPane.showMessageDialog(this, "Login berhasil! Selamat datang, " + username);
+                java.awt.Window w = javax.swing.SwingUtilities.getWindowAncestor(this);
+                if (w != null) {
+                    w.dispose();
+                }
+                new JadwalKursus().setVisible(true);
             } else {
                 JOptionPane.showMessageDialog(this, "Username atau password salah!");
             }

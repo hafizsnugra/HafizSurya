@@ -20,6 +20,7 @@ import java.sql.ResultSet;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
+import com.mycompany.CetakLaporan;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
@@ -32,6 +33,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -66,6 +68,8 @@ public class JadwalKursus extends JFrame {
     private final JTextField tfHari = new JTextField();
     private final JRadioButton rbManual = new JRadioButton("Manual", true);
     private final JRadioButton rbMatic = new JRadioButton("Matic");
+    private final JRadioButton rbVIP = new JRadioButton("VIP");
+    private final JLabel lbInfoPaket = new JLabel(" ");
     private final JLabel lbJumlah = new JLabel(" ");
 
     private final DefaultTableModel model = new DefaultTableModel(
@@ -81,7 +85,7 @@ public class JadwalKursus extends JFrame {
     public JadwalKursus() {
         setTitle("Jadwal Kursus Mobil");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(900, 600);
+        setSize(900, 700); // dinaikkan sedikit karena detail paket sekarang 4 baris
         setLocationRelativeTo(null);
         getContentPane().setBackground(Color.WHITE);
         setLayout(new BorderLayout());
@@ -154,11 +158,20 @@ public class JadwalKursus extends JFrame {
         ButtonGroup grup = new ButtonGroup();
         grup.add(rbManual);
         grup.add(rbMatic);
+        grup.add(rbVIP);
         rbManual.setBackground(Color.WHITE);
         rbMatic.setBackground(Color.WHITE);
+        rbVIP.setBackground(Color.WHITE);
+
+        // Event listener untuk menampilkan detail paket secara polimorfik
+        rbManual.addActionListener(e -> perbaruiInfoPaket());
+        rbMatic.addActionListener(e -> perbaruiInfoPaket());
+        rbVIP.addActionListener(e -> perbaruiInfoPaket());
+
         JPanel mobil = panel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         mobil.add(rbManual);
         mobil.add(rbMatic);
+        mobil.add(rbVIP);
 
         taruh(f, label("Tanggal (yyyy-MM-dd)"), 0, 0, 0);
         taruh(f, tfTanggal, 1, 0, 1);
@@ -168,25 +181,47 @@ public class JadwalKursus extends JFrame {
         taruh(f, tfPeserta, 1, 1, 1);
         taruh(f, label("Nama instruktur"), 2, 1, 0);
         taruh(f, tfInstruktur, 3, 1, 1);
-        taruh(f, label("Jenis mobil"), 0, 2, 0);
+        taruh(f, label("Paket kursus"), 0, 2, 0);
         taruh(f, mobil, 1, 2, 1);
         taruh(f, label("Hari"), 2, 2, 0);
         taruh(f, tfHari, 3, 2, 1);
+
+        // Label "Detail paket" dirapatkan ke atas supaya sejajar dengan baris pertama kotak info
+        GridBagConstraints gDetail = new GridBagConstraints();
+        gDetail.gridx = 0;
+        gDetail.gridy = 3;
+        gDetail.anchor = GridBagConstraints.NORTHWEST;
+        gDetail.insets = new Insets(6, 10, 6, 10);
+        f.add(label("Detail paket"), gDetail);
+
+        // Tampilan kotak info paket
+        lbInfoPaket.setOpaque(true);
+        lbInfoPaket.setBackground(new Color(245, 245, 245));
+        lbInfoPaket.setVerticalAlignment(SwingConstants.TOP);
+        lbInfoPaket.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Color.LIGHT_GRAY),
+                BorderFactory.createEmptyBorder(6, 10, 6, 10)));
+        taruhLebar(f, lbInfoPaket, 1, 3, 3);
+
+        perbaruiInfoPaket();
 
         // Tombol
         JButton btnSimpan = tombol("Simpan", true);
         JButton btnHapus = tombol("Hapus", false);
         JButton btnReset = tombol("Reset", false);
+        JButton btnCetak = tombol("Cetak", false);
         JButton btnLogout = tombol("Logout", false);
         btnSimpan.addActionListener(e -> simpan());
         btnHapus.addActionListener(e -> hapus());
         btnReset.addActionListener(e -> reset());
+        btnCetak.addActionListener(e -> CetakLaporan.cetakJadwalKursus());
         btnLogout.addActionListener(e -> logout());
 
         JPanel kiri = panel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         kiri.add(btnSimpan);
         kiri.add(btnHapus);
         kiri.add(btnReset);
+        kiri.add(btnCetak);
         JPanel kanan = panel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         kanan.add(btnLogout);
         JPanel baris = panel(new BorderLayout());
@@ -203,6 +238,18 @@ public class JadwalKursus extends JFrame {
         g.gridx = x;
         g.gridy = y;
         g.weightx = lebar;
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.anchor = GridBagConstraints.WEST;
+        g.insets = new Insets(6, 10, 6, 10);
+        p.add(c, g);
+    }
+
+    private void taruhLebar(JPanel p, Component c, int x, int y, int spanX) {
+        GridBagConstraints g = new GridBagConstraints();
+        g.gridx = x;
+        g.gridy = y;
+        g.gridwidth = spanX;
+        g.weightx = 1.0;
         g.fill = GridBagConstraints.HORIZONTAL;
         g.anchor = GridBagConstraints.WEST;
         g.insets = new Insets(6, 10, 6, 10);
@@ -234,6 +281,39 @@ public class JadwalKursus extends JFrame {
         sp.setBorder(BorderFactory.createLineBorder(Color.BLACK));
         sp.getViewport().setBackground(Color.WHITE);
         return sp;
+    }
+
+    // ---------- OOP Polymorphism Paket Kursus ----------
+
+    private PaketKursus getPaketTerpilih() {
+        if (rbMatic.isSelected()) {
+            return new PaketMatic();
+        } else if (rbVIP.isSelected()) {
+            return new PaketVIP();
+        }
+        return new PaketManual();
+    }
+
+    // Detail paket ditampilkan per baris (Jenis, Sesi, Biaya, Materi)
+    // dengan memecah teks getDetailInfo() yang berformat "Judul: isi | Judul: isi | ..."
+    private void perbaruiInfoPaket() {
+        PaketKursus paket = getPaketTerpilih();
+        String[] bagian = paket.getDetailInfo().split("\\s*\\|\\s*");
+
+        StringBuilder html = new StringBuilder("<html><table cellpadding='2'>");
+        for (String b : bagian) {
+            int i = b.indexOf(':');
+            String judul = i > 0 ? b.substring(0, i).trim() : b;
+            String isi = i > 0 ? b.substring(i + 1).trim() : "";
+            isi = isi.replace("&", "&amp;");
+            if (judul.equals("Biaya")) {
+                isi = "<b>" + isi + "</b>";
+            }
+            html.append("<tr><td valign='top'><b>").append(judul)
+                .append("</b></td><td valign='top'>: ").append(isi).append("</td></tr>");
+        }
+        html.append("</table></html>");
+        lbInfoPaket.setText(html.toString());
     }
 
     // ---------- database & aksi ----------
@@ -303,7 +383,7 @@ public class JadwalKursus extends JFrame {
         setJam(String.format("%02d:%02d", t.getHour(), t.getMinute()));
         setNamaPeserta(peserta);
         setNamaInstruktur(instruktur);
-        setJenisMobil(rbMatic.isSelected() ? "Matic" : "Manual");
+        setJenisMobil(rbVIP.isSelected() ? "VIP" : (rbMatic.isSelected() ? "Matic" : "Manual"));
 
         String sql = "INSERT INTO jadwal_kursus "
                 + "(tanggal, hari, jam, nama_peserta, nama_instruktur, jenis_mobil) VALUES (?, ?, ?, ?, ?, ?)";
@@ -351,12 +431,13 @@ public class JadwalKursus extends JFrame {
         tfPeserta.setText("");
         tfInstruktur.setText("");
         rbManual.setSelected(true);
+        perbaruiInfoPaket();
         tabel.clearSelection();
     }
 
     private void logout() {
         this.dispose();
-        new loginform().setVisible(true);
+        main.main(new String[0]); // tampilkan kembali form login (lengkap dengan DAO)
     }
 
     // Untuk menjalankan langsung: klik kanan file ini -> Run File
