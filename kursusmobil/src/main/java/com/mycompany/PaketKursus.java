@@ -46,6 +46,25 @@ public class PaketKursus {
     public String getBiayaFormatted() {
         return "Rp " + String.format("%,.0f", biaya);
     }
+    
+        // Detail paket sebagai HTML per baris (Jenis, Sesi, Biaya, Materi).
+    // Memecah getDetailInfo() yang berformat "Judul: isi | Judul: isi | ..."
+    public String getDetailHtml() {
+        String[] bagian = getDetailInfo().split("\\s*\\|\\s*");
+        StringBuilder html = new StringBuilder("<html><table cellpadding='2'>");
+        for (String b : bagian) {
+            int i = b.indexOf(':');
+            String judul = i > 0 ? b.substring(0, i).trim() : b;
+            String isi = i > 0 ? b.substring(i + 1).trim() : "";
+            isi = isi.replace("&", "&amp;");
+            if (judul.equals("Biaya")) {
+                isi = "<b>" + isi + "</b>";
+            }
+            html.append("<tr><td valign='top'><b>").append(judul)
+                .append("</b></td><td valign='top'>: ").append(isi).append("</td></tr>");
+        }
+        return html.append("</table></html>").toString();
+    }
 
     // Method dasar untuk di-override oleh subclass (Polymorphism)
     public String getDetailInfo() {

@@ -40,7 +40,7 @@ import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * Jendela Jadwal Kursus: tampilan + data + database dalam satu file.
+ * Jendela Jadwal Kursus (ADMIN): tampilan + data + database dalam satu file.
  *
  * @author lenovo
  */
@@ -83,7 +83,7 @@ public class JadwalKursus extends JFrame {
 
     // Constructor: membangun jendela
     public JadwalKursus() {
-        setTitle("Jadwal Kursus Mobil");
+        setTitle("Admin - Jadwal Kursus Mobil");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(900, 700); // dinaikkan sedikit karena detail paket sekarang 4 baris
         setLocationRelativeTo(null);
@@ -140,7 +140,7 @@ public class JadwalKursus extends JFrame {
         JPanel h = new JPanel(new BorderLayout());
         h.setBackground(Color.BLACK);
         h.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
-        JLabel judul = new JLabel("JADWAL KURSUS MOBIL");
+        JLabel judul = new JLabel("PANEL ADMIN - JADWAL KURSUS MOBIL");
         judul.setForeground(Color.WHITE);
         judul.setFont(judul.getFont().deriveFont(Font.BOLD, 18f));
         h.add(judul, BorderLayout.WEST);
@@ -294,26 +294,8 @@ public class JadwalKursus extends JFrame {
         return new PaketManual();
     }
 
-    // Detail paket ditampilkan per baris (Jenis, Sesi, Biaya, Materi)
-    // dengan memecah teks getDetailInfo() yang berformat "Judul: isi | Judul: isi | ..."
     private void perbaruiInfoPaket() {
-        PaketKursus paket = getPaketTerpilih();
-        String[] bagian = paket.getDetailInfo().split("\\s*\\|\\s*");
-
-        StringBuilder html = new StringBuilder("<html><table cellpadding='2'>");
-        for (String b : bagian) {
-            int i = b.indexOf(':');
-            String judul = i > 0 ? b.substring(0, i).trim() : b;
-            String isi = i > 0 ? b.substring(i + 1).trim() : "";
-            isi = isi.replace("&", "&amp;");
-            if (judul.equals("Biaya")) {
-                isi = "<b>" + isi + "</b>";
-            }
-            html.append("<tr><td valign='top'><b>").append(judul)
-                .append("</b></td><td valign='top'>: ").append(isi).append("</td></tr>");
-        }
-        html.append("</table></html>");
-        lbInfoPaket.setText(html.toString());
+        lbInfoPaket.setText(getPaketTerpilih().getDetailHtml());
     }
 
     // ---------- database & aksi ----------

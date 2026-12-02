@@ -1,7 +1,9 @@
 com\mycompany\kursusmobil\JadwalKursus$1.class
 com\mycompany\CetakLaporan.class
+com\mycompany\kursusmobil\JadwalPeserta.class
 com\mycompany\kursusmobil\loginform$3.class
 com\mycompany\kursusmobil\main.class
+com\mycompany\kursusmobil\JadwalPeserta$1.class
 com\mycompany\kursusmobil\koneksi.class
 com\mycompany\kursusmobil\loginform$2.class
 com\mycompany\kursusmobil\PaketKursus.class

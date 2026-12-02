@@ -24,6 +24,10 @@ public class Pengguna {
 
     @Column(name = "password")
     private String password;
+    
+    // admin / peserta (kolom "role" di tabel pengguna)
+    @Column(name = "role")
+    private String role;
 
     // Getter & Setter
     public int getId() { return id; }
@@ -34,5 +38,12 @@ public class Pengguna {
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+    
+    public String getRole() { return role == null || role.isBlank() ? "peserta" : role.trim().toLowerCase(); }
+    public void setRole(String role) { this.role = role; }
+
+    public boolean isAdmin() { return "admin".equals(getRole()); }
 }
+
+
 
